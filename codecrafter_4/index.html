@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en" class="min-h-screen w-full h-full bg-white dark:bg-gray-900">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course & Outcome Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        secondary: '#8B8CF8'
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+</head>
+<body class="min-h-screen w-full h-full bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <!-- Navigation -->
+    <nav class="bg-primary text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <h1 class="text-xl font-bold">Course & Outcome Management System</h1>
+                <div class="flex space-x-4">
+                    <button onclick="showTab('dashboard')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="dashboard">Dashboard</button>
+                    <button onclick="showTab('courses')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="courses">Courses</button>
+                    <button onclick="showTab('cos')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="cos">COs</button>
+                    <button onclick="showTab('pos')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="pos">POs</button>
+                    <button onclick="showTab('mapping')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="mapping">CO-PO Mapping</button>
+                    <button onclick="showTab('assessments')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="assessments">Assessments</button>
+                    <button onclick="showTab('students')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="students">Student Data</button>
+                    <button onclick="showTab('reports')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="reports">Reports</button>
+                    <button id="signinNav" onclick="showTab('signin')" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors text-gray-900 dark:text-gray-100" data-tab="signin">Sign In</button>
+                    <button id="signoutNav" onclick="signOut()" class="nav-btn px-3 py-2 rounded hover:bg-white/20 transition-colors hidden text-gray-900 dark:text-gray-100" data-tab="signout">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto p-6 min-h-screen w-full h-full bg-transparent text-inherit">
+        <!-- Sign In Tab -->
+                <div id="signin-tab" class="tab-content hidden">
+                        <div class="max-w-md mx-auto bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg text-gray-900 dark:text-gray-100">
+                                <h2 class="text-3xl font-extrabold mb-8 text-center tracking-tight">Sign In</h2>
+                                <div class="flex justify-center mb-6">
+                                    <button id="adminTab" class="signin-role-tab bg-gradient-to-r from-indigo-500 to-blue-500 text-white px-4 py-2 rounded-l-lg font-semibold flex items-center gap-2 focus:outline-none"> <span>👑</span> Admin </button>
+                                    <button id="facultyTab" class="signin-role-tab bg-gradient-to-r from-green-400 to-green-600 text-white px-4 py-2 font-semibold flex items-center gap-2 focus:outline-none"> <span>🎓</span> Faculty </button>
+                                    <button id="studentTab" class="signin-role-tab bg-gradient-to-r from-pink-500 to-yellow-500 text-white px-4 py-2 rounded-r-lg font-semibold flex items-center gap-2 focus:outline-none"> <span>🧑‍🎓</span> Student </button>
+                                </div>
+                                <form id="signinForm" class="space-y-5">
+                                        <div id="roleIcon" class="flex justify-center text-5xl mb-2">👑</div>
+                                        <div>
+                                                <label class="block mb-1 text-gray-900 dark:text-gray-100 font-semibold" for="username">Username</label>
+                                                <input class="w-full px-4 py-2 border-2 border-gray-300 dark:border-gray-600 rounded-lg text-lg text-gray-900 dark:bg-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-primary outline-none transition" type="text" id="username" required placeholder="Enter your username" />
+                                        </div>
+                                        <div>
+                                                <label class="block mb-1 text-gray-900 dark:text-gray-100 font-semibold" for="password">Password</label>
+                                                <input class="w-full px-4 py-2 border-2 border-gray-300 dark:border-gray-600 rounded-lg text-lg text-gray-900 dark:bg-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-primary outline-none transition" type="password" id="password" required placeholder="Enter your password" />
+                                        </div>
+                                        <button type="submit" id="signinBtn" class="w-full bg-gradient-to-r from-indigo-500 to-blue-500 text-white py-2 rounded-lg text-lg font-bold shadow hover:from-blue-600 hover:to-indigo-600 transition-colors">Sign In as Admin</button>
+                                </form>
+                        </div>
+                        <script>
+                            // Tab switching for roles
+                            const adminTab = document.getElementById('adminTab');
+                            const facultyTab = document.getElementById('facultyTab');
+                            const studentTab = document.getElementById('studentTab');
+                            const signinBtn = document.getElementById('signinBtn');
+                            const roleIcon = document.getElementById('roleIcon');
+                            let currentRole = 'admin';
+                            function setRole(role) {
+                                currentRole = role;
+                                if (role === 'admin') {
+                                    adminTab.classList.add('from-indigo-500','to-blue-500');
+                                    facultyTab.classList.remove('from-green-400','to-green-600');
+                                    studentTab.classList.remove('from-pink-500','to-yellow-500');
+                                    signinBtn.textContent = 'Sign In as Admin';
+                                    signinBtn.className = 'w-full bg-gradient-to-r from-indigo-500 to-blue-500 text-white py-2 rounded-lg text-lg font-bold shadow hover:from-blue-600 hover:to-indigo-600 transition-colors';
+                                    roleIcon.textContent = '👑';
+                                } else if (role === 'faculty') {
+                                    adminTab.classList.remove('from-indigo-500','to-blue-500');
+                                    facultyTab.classList.add('from-green-400','to-green-600');
+                                    studentTab.classList.remove('from-pink-500','to-yellow-500');
+                                    signinBtn.textContent = 'Sign In as Faculty';
+                                    signinBtn.className = 'w-full bg-gradient-to-r from-green-400 to-green-600 text-white py-2 rounded-lg text-lg font-bold shadow hover:from-green-600 hover:to-green-400 transition-colors';
+                                    roleIcon.textContent = '🎓';
+                                } else {
+                                    adminTab.classList.remove('from-indigo-500','to-blue-500');
+                                    facultyTab.classList.remove('from-green-400','to-green-600');
+                                    studentTab.classList.add('from-pink-500','to-yellow-500');
+                                    signinBtn.textContent = 'Sign In as Student';
+                                    signinBtn.className = 'w-full bg-gradient-to-r from-pink-500 to-yellow-500 text-white py-2 rounded-lg text-lg font-bold shadow hover:from-yellow-500 hover:to-pink-500 transition-colors';
+                                    roleIcon.textContent = '🧑‍🎓';
+                                }
+                            }
+                            adminTab.onclick = () => setRole('admin');
+                            facultyTab.onclick = () => setRole('faculty');
+                            studentTab.onclick = () => setRole('student');
+                            setRole('admin');
+                        </script>
+                </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content text-gray-900 dark:text-gray-100">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">System Dashboard</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Total Courses</h3>
+                    <p class="text-3xl font-bold" id="total-courses">0</p>
+                </div>
+                <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Course Outcomes</h3>
+                    <p class="text-3xl font-bold" id="total-cos">0</p>
+                </div>
+                <div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Program Outcomes</h3>
+                    <p class="text-3xl font-bold" id="total-pos">0</p>
+                </div>
+                <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Assessment Tools</h3>
+                    <p class="text-3xl font-bold" id="total-assessments">0</p>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow text-gray-900 dark:text-gray-100">
+                <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">System Overview</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded">
+                        <span class="text-gray-900 dark:text-gray-100">Course Management</span>
+                        <span class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm">Active</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded">
+                        <span class="text-gray-900 dark:text-gray-100">CO-PO Mapping</span>
+                        <span class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm">Active</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded">
+                        <span class="text-gray-900 dark:text-gray-100">Assessment Management</span>
+                        <span class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm">Active</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded">
+                        <span class="text-gray-900 dark:text-gray-100">PO Attainment Calculation</span>
+                        <span class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm">Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Tab -->
+        <div id="courses-tab" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Course Management</h2>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Add New Course</h3>
+                <form id="course-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="course-code" placeholder="Course Code (e.g., CS101)" class="p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <input type="text" id="course-name" placeholder="Course Name" class="p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <input type="number" id="course-credits" placeholder="Credits" min="1" max="10" class="p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <select id="course-semester" class="p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Semester</option>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
+                    </select>
+                    <button type="submit" class="md:col-span-2 bg-primary text-white p-3 rounded-lg hover:bg-primary/90 transition-colors">Add Course</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Existing Courses</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Code</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Name</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Credits</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Semester</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="courses-table">
+                            <!-- Courses will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Outcomes Tab -->
+        <div id="cos-tab" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Course Outcomes Management</h2>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Add Course Outcome</h3>
+                <form id="co-form" class="space-y-4">
+                    <select id="co-course" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Course</option>
+                    </select>
+                    <input type="text" id="co-code" placeholder="CO Code (e.g., CO1, CO2)" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <textarea id="co-description" placeholder="CO Description" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base h-24" required></textarea>
+                    <select id="co-level" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Bloom's Taxonomy Level</option>
+                        <option value="1">Level 1 - Remember</option>
+                        <option value="2">Level 2 - Understand</option>
+                        <option value="3">Level 3 - Apply</option>
+                        <option value="4">Level 4 - Analyze</option>
+                        <option value="5">Level 5 - Evaluate</option>
+                        <option value="6">Level 6 - Create</option>
+                    </select>
+                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-primary/90 transition-colors">Add CO</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Existing Course Outcomes</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Course</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">CO Code</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Description</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Level</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cos-table">
+                            <!-- COs will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Program Outcomes Tab -->
+        <div id="pos-tab" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Program Outcomes Management</h2>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Add Program Outcome</h3>
+                <form id="po-form" class="space-y-4">
+                    <input type="text" id="po-code" placeholder="PO Code (e.g., PO1, PO2)" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <input type="text" id="po-title" placeholder="PO Title" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <textarea id="po-description" placeholder="PO Description" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base h-24" required></textarea>
+                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-primary/90 transition-colors">Add PO</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Existing Program Outcomes</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">PO Code</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Title</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Description</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pos-table">
+                            <!-- POs will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- CO-PO Mapping Tab -->
+        <div id="mapping-tab" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">CO-PO Mapping</h2>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Create CO-PO Mapping</h3>
+                <form id="mapping-form" class="space-y-4">
+                    <select id="mapping-co" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Course Outcome</option>
+                    </select>
+                    <select id="mapping-po" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Program Outcome</option>
+                    </select>
+                    <select id="mapping-strength" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Mapping Strength</option>
+                        <option value="1">1 - Weak</option>
+                        <option value="2">2 - Medium</option>
+                        <option value="3">3 - Strong</option>
+                    </select>
+                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-primary/90 transition-colors">Create Mapping</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">CO-PO Mapping Matrix</h3>
+                <div class="overflow-x-auto">
+                    <div id="mapping-matrix">
+                        <!-- Matrix will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessments Tab -->
+        <div id="assessments-tab" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Assessment Management</h2>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Add Assessment Tool</h3>
+                <form id="assessment-form" class="space-y-4">
+                    <select id="assessment-course" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Course</option>
+                    </select>
+                    <input type="text" id="assessment-name" placeholder="Assessment Name" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <select id="assessment-type" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Assessment Type</option>
+                        <option value="quiz">Quiz</option>
+                        <option value="exam">Exam</option>
+                        <option value="project">Project</option>
+                        <option value="lab">Lab</option>
+                        <option value="assignment">Assignment</option>
+                    </select>
+                    <input type="number" id="assessment-total" placeholder="Total Marks" min="1" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <div id="assessment-cos-selection">
+                        <label class="block text-sm font-medium mb-2 text-gray-900 dark:text-gray-100">Select Mapped COs:</label>
+                        <div id="assessment-cos-checkboxes" class="space-y-2">
+                            <!-- CO checkboxes will be populated here -->
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-primary/90 transition-colors">Add Assessment</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Existing Assessments</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Course</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Assessment</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Type</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Total Marks</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Mapped COs</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assessments-table">
+                            <!-- Assessments will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Data Tab -->
+        <div id="students-tab" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Student Assessment Data</h2>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Add Student Score</h3>
+                <form id="student-form" class="space-y-4">
+                    <input type="text" id="student-id" placeholder="Student ID" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <input type="text" id="student-name" placeholder="Student Name" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <select id="student-assessment" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        <option value="">Select Assessment</option>
+                    </select>
+                    <input type="number" id="student-score" placeholder="Score Obtained" min="0" step="0.5" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-primary/90 transition-colors">Add Score</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Student Assessment Records</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Student ID</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Name</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Assessment</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Score</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Percentage</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table">
+                            <!-- Student records will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports-tab" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">PO Attainment Reports</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Generate Reports</h3>
+                    <div class="space-y-4">
+                        <button onclick="calculatePOAttainment()" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-primary/90 transition-colors">
+                            Calculate PO Attainment
+                        </button>
+                        <button onclick="generateDetailedReport()" class="w-full bg-green-600 text-white p-3 rounded-lg hover:bg-green-700 transition-colors">
+                            Generate Detailed Report
+                        </button>
+                        <button onclick="exportReport()" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            Export Report
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Attainment Thresholds</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-900 dark:text-gray-100">Excellent (Level 3)</span>
+                            <span class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm">≥ 80%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-900 dark:text-gray-100">Satisfactory (Level 2)</span>
+                            <span class="px-3 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded-full text-sm">60-79%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-900 dark:text-gray-100">Developing (Level 1)</span>
+                            <span class="px-3 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 rounded-full text-sm">40-59%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-900 dark:text-gray-100">Inadequate (Level 0)</span>
+                            <span class="px-3 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-full text-sm">< 40%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">PO Attainment Summary</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">PO Code</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">PO Title</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Attainment %</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Level</th>
+                                <th class="text-left p-3 text-gray-900 dark:text-gray-100">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="po-attainment-table">
+                            <!-- PO attainment data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">PO Attainment Visualization</h3>
+                <div class="h-96">
+                    <canvas id="po-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Dark/Light Mode Toggle Button -->
+    <button id="modeToggle" class="fixed bottom-4 left-4 z-50 px-4 py-2 rounded bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-100 shadow transition-colors">🌙 Dark Mode</button>
+    <script>
+      // Dark mode toggle logic
+      const body = document.body;
+      const toggleBtn = document.getElementById('modeToggle');
+      function setMode(dark) {
+        if (dark) {
+          body.classList.add('dark');
+          toggleBtn.textContent = '☀️ Light Mode';
+        } else {
+          body.classList.remove('dark');
+          toggleBtn.textContent = '🌙 Dark Mode';
+        }
+      }
+      // Load mode from localStorage
+      const darkPref = localStorage.getItem('darkMode') === 'true';
+      setMode(darkPref);
+      toggleBtn.addEventListener('click', () => {
+        const isDark = !body.classList.contains('dark');
+        setMode(isDark);
+        localStorage.setItem('darkMode', isDark);
+      });
+    </script>
+    <script>
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Data storage (in-memory since localStorage is not available)
+        let appData = {
+            courses: [],
+            cos: [],
+            pos: [],
+            mappings: [],
+            assessments: [],
+            studentScores: []
+        };
+
+        // Initialize with sample data
+        function initializeSampleData() {
+            // Sample courses
+            appData.courses = [
+                {id: 1, code: 'CS101', name: 'Programming Fundamentals', credits: 4, semester: 1},
+                {id: 2, code: 'CS201', name: 'Data Structures', credits: 4, semester: 3},
+                {id: 3, code: 'CS301', name: 'Database Systems', credits: 3, semester: 5}
+            ];
+
+            // Sample POs
+            appData.pos = [
+                {id: 1, code: 'PO1', title: 'Engineering Knowledge', description: 'Apply the knowledge of mathematics, science, engineering fundamentals, and an engineering specialization to the solution of complex engineering problems.'},
+                {id: 2, code: 'PO2', title: 'Problem Analysis', description: 'Identify, formulate, review research literature, and analyze complex engineering problems reaching substantiated conclusions using first principles.'},
+                {id: 3, code: 'PO3', title: 'Design/Development', description: 'Design solutions for complex engineering problems and design system components or processes that meet the specified needs.'}
+            ];
+
+            // Sample COs
+            appData.cos = [
+                {id: 1, courseId: 1, code: 'CO1', description: 'Understand basic programming concepts', level: 2},
+                {id: 2, courseId: 1, code: 'CO2', description: 'Apply programming logic to solve problems', level: 3},
+                {id: 3, courseId: 2, code: 'CO1', description: 'Analyze data structure efficiency', level: 4}
+            ];
+
+            // Sample mappings
+            appData.mappings = [
+                {id: 1, coId: 1, poId: 1, strength: 3},
+                {id: 2, coId: 2, poId: 2, strength: 2},
+                {id: 3, coId: 3, poId: 2, strength: 3}
+            ];
+
+            updateDashboard();
+            populateDropdowns();
+            renderTables();
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white/20');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('bg-white/20');
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            document.getElementById('total-courses').textContent = appData.courses.length;
+            document.getElementById('total-cos').textContent = appData.cos.length;
+            document.getElementById('total-pos').textContent = appData.pos.length;
+            document.getElementById('total-assessments').textContent = appData.assessments.length;
+        }
+
+        // Custom modal functions
+        function showModal(title, content, actions = []) {
+            const modal = document.getElementById('custom-modal');
+            const modalContent = document.getElementById('modal-content');
+            
+            let actionButtons = '';
+            actions.forEach(action => {
+                actionButtons += `<button onclick="${action.onclick}" class="${action.class}">${action.text}</button>`;
+            });
+            
+            modalContent.innerHTML = `
+                <h3 class="text-lg font-semibold mb-4">${title}</h3>
+                <p class="text-gray-700 dark:text-gray-300 mb-4">${content}</p>
+                <div class="flex justify-end space-x-3">
+                    <button onclick="closeModal()" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Cancel</button>
+                    ${actionButtons}
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function showAlert(message) {
+            showModal('Alert', message);
+        }
+
+        function showConfirm(message, onConfirm) {
+            showModal('Confirm', message, [{
+                text: 'Confirm',
+                class: 'px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded',
+                onclick: `closeModal(); (${onConfirm.toString()})()`
+            }]);
+        }
+
+        // Course management
+        document.getElementById('course-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const courseData = {
+                id: Date.now(),
+                code: document.getElementById('course-code').value,
+                name: document.getElementById('course-name').value,
+                credits: parseInt(document.getElementById('course-credits').value),
+                semester: parseInt(document.getElementById('course-semester').value)
+            };
+            
+            // Check for duplicate course code
+            if (appData.courses.some(course => course.code === courseData.code)) {
+                showAlert('Course code already exists!');
+                return;
+            }
+            
+            appData.courses.push(courseData);
+            this.reset();
+            updateDashboard();
+            populateDropdowns();
+            renderCoursesTable();
+            showAlert('Course added successfully!');
+        });
+
+        function renderCoursesTable() {
+            const tbody = document.getElementById('courses-table');
+            tbody.innerHTML = appData.courses.map(course => `
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <td class="p-3 text-gray-900 dark:text-gray-100">${course.code}</td>
+                    <td class="p-3 text-gray-900 dark:text-gray-100">${course.name}</td>
+                    <td class="p-3 text-gray-900 dark:text-gray-100">${course.credits}</td>
+                    <td class="p-3 text-gray-900 dark:text-gray-100">Semester ${course.semester}</td>
+                    <td class="p-3">
+                        <button onclick="deleteCourse(${course.id})" class="text-red-600 hover:text-red-800 text-sm">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteCourse(courseId) {
+            showConfirm('Are you sure you want to delete this course? This will also delete all related COs.', () => {
+                appData.courses = appData.courses.filter(course => course.id !== courseId);
+                appData.cos = appData.cos.filter(co => co.courseId !== courseId);
+                updateDashboard();
+                populateDropdowns();
+                renderTables();
+            });
+        }
+
+        // CO management
+        document.getElementById('co-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const coData = {
+                id: Date.now(),
+                courseId: parseInt(document.getElementById('co-course').value),
+                code: document.getElementById('co-code').value,
+                description: document.getElementById('co-description').value,
+                level: parseInt(document.getElementById('co-level').value)
+            };
+            
+            appData.cos.push(coData);
+            this.reset();
+            updateDashboard();
+            populateDropdowns();
+            renderCOsTable();
+            showAlert('Course Outcome added successfully!');
+        });
+
+        function renderCOsTable() {
+            const tbody = document.getElementById('cos-table');
+            tbody.innerHTML = appData.cos.map(co => {
+                const course = appData.courses.find(c => c.id === co.courseId);
+                return `
+                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${course ? course.code : 'N/A'}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${co.code}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${co.description}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">Level ${co.level}</td>
+                        <td class="p-3">
+                            <button onclick="deleteCO(${co.id})" class="text-red-600 hover:text-red-800 text-sm">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteCO(coId) {
+            showConfirm('Are you sure you want to delete this CO?', () => {
+                appData.cos = appData.cos.filter(co => co.id !== coId);
+                appData.mappings = appData.mappings.filter(mapping => mapping.coId !== coId);
+                updateDashboard();
+                populateDropdowns();
+                renderTables();
+            });
+        }
+
+        // PO management
+        document.getElementById('po-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const poData = {
+                id: Date.now(),
+                code: document.getElementById('po-code').value,
+                title: document.getElementById('po-title').value,
+                description: document.getElementById('po-description').value
+            };
+            
+            // Check for duplicate PO code
+            if (appData.pos.some(po => po.code === poData.code)) {
+                showAlert('PO code already exists!');
+                return;
+            }
+            
+            appData.pos.push(poData);
+            this.reset();
+            updateDashboard();
+            populateDropdowns();
+            renderPOsTable();
+            showAlert('Program Outcome added successfully!');
+        });
+
+        function renderPOsTable() {
+            const tbody = document.getElementById('pos-table');
+            tbody.innerHTML = appData.pos.map(po => `
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <td class="p-3 text-gray-900 dark:text-gray-100">${po.code}</td>
+                    <td class="p-3 text-gray-900 dark:text-gray-100">${po.title}</td>
+                    <td class="p-3 text-gray-900 dark:text-gray-100">${po.description}</td>
+                    <td class="p-3">
+                        <button onclick="deletePO(${po.id})" class="text-red-600 hover:text-red-800 text-sm">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deletePO(poId) {
+            showConfirm('Are you sure you want to delete this PO?', () => {
+                appData.pos = appData.pos.filter(po => po.id !== poId);
+                appData.mappings = appData.mappings.filter(mapping => mapping.poId !== poId);
+                updateDashboard();
+                populateDropdowns();
+                renderTables();
+            });
+        }
+
+        // CO-PO Mapping
+        document.getElementById('mapping-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const mappingData = {
+                id: Date.now(),
+                coId: parseInt(document.getElementById('mapping-co').value),
+                poId: parseInt(document.getElementById('mapping-po').value),
+                strength: parseInt(document.getElementById('mapping-strength').value)
+            };
+            
+            // Check for duplicate mapping
+            if (appData.mappings.some(mapping => mapping.coId === mappingData.coId && mapping.poId === mappingData.poId)) {
+                showAlert('This CO-PO mapping already exists!');
+                return;
+            }
+            
+            appData.mappings.push(mappingData);
+            this.reset();
+            renderMappingMatrix();
+            showAlert('CO-PO mapping created successfully!');
+        });
+
+        function renderMappingMatrix() {
+            const container = document.getElementById('mapping-matrix');
+            if (appData.cos.length === 0 || appData.pos.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">No COs or POs available for mapping.</p>';
+                return;
+            }
+            
+            let table = '<table class="w-full text-sm border-collapse border border-gray-300 dark:border-gray-600">';
+            table += '<thead><tr class="bg-gray-100 dark:bg-gray-700">';
+            table += '<th class="border border-gray-300 dark:border-gray-600 p-2 text-gray-900 dark:text-gray-100">CO</th>';
+            
+            appData.pos.forEach(po => {
+                table += `<th class="border border-gray-300 dark:border-gray-600 p-2 text-gray-900 dark:text-gray-100">${po.code}</th>`;
+            });
+            table += '</tr></thead><tbody>';
+            
+            appData.cos.forEach(co => {
+                const course = appData.courses.find(c => c.id === co.courseId);
+                table += `<tr><td class="border border-gray-300 dark:border-gray-600 p-2 font-medium text-gray-900 dark:text-gray-100">${course ? course.code : 'N/A'}-${co.code}</td>`;
+                
+                appData.pos.forEach(po => {
+                    const mapping = appData.mappings.find(m => m.coId === co.id && m.poId === po.id);
+                    const strength = mapping ? mapping.strength : 0;
+                    const bgColor = strength === 3 ? 'bg-green-200 dark:bg-green-800' : 
+                                   strength === 2 ? 'bg-yellow-200 dark:bg-yellow-800' : 
+                                   strength === 1 ? 'bg-orange-200 dark:bg-orange-800' : '';
+                    
+                    table += `<td class="border border-gray-300 dark:border-gray-600 p-2 text-center ${bgColor}">
+                        ${strength || '-'}
+                    </td>`;
+                });
+                table += '</tr>';
+            });
+            
+            table += '</tbody></table>';
+            container.innerHTML = table;
+        }
+
+        // Assessment management
+        document.getElementById('assessment-course').addEventListener('change', function() {
+            updateAssessmentCOsSelection();
+        });
+
+        document.getElementById('assessment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const selectedCOs = Array.from(document.querySelectorAll('#assessment-cos-checkboxes input:checked'))
+                .map(cb => parseInt(cb.value));
+            
+            if (selectedCOs.length === 0) {
+                showAlert('Please select at least one CO for this assessment.');
+                return;
+            }
+            
+            const assessmentData = {
+                id: Date.now(),
+                courseId: parseInt(document.getElementById('assessment-course').value),
+                name: document.getElementById('assessment-name').value,
+                type: document.getElementById('assessment-type').value,
+                totalMarks: parseInt(document.getElementById('assessment-total').value),
+                mappedCOs: selectedCOs
+            };
+            
+            appData.assessments.push(assessmentData);
+            this.reset();
+            updateDashboard();
+            populateDropdowns();
+            renderAssessmentsTable();
+            showAlert('Assessment added successfully!');
+        });
+
+        function updateAssessmentCOsSelection() {
+            const courseId = parseInt(document.getElementById('assessment-course').value);
+            const container = document.getElementById('assessment-cos-checkboxes');
+            
+            if (!courseId) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            const courseCOs = appData.cos.filter(co => co.courseId === courseId);
+            container.innerHTML = courseCOs.map(co => `
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" value="${co.id}" class="rounded">
+                    <span>${co.code}: ${co.description}</span>
+                </label>
+            `).join('');
+        }
+
+        function renderAssessmentsTable() {
+            const tbody = document.getElementById('assessments-table');
+            tbody.innerHTML = appData.assessments.map(assessment => {
+                const course = appData.courses.find(c => c.id === assessment.courseId);
+                const mappedCONames = assessment.mappedCOs.map(coId => {
+                    const co = appData.cos.find(c => c.id === coId);
+                    return co ? co.code : 'N/A';
+                }).join(', ');
+                
+                return `
+                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${course ? course.code : 'N/A'}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${assessment.name}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100 capitalize">${assessment.type}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${assessment.totalMarks}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${mappedCONames}</td>
+                        <td class="p-3">
+                            <button onclick="deleteAssessment(${assessment.id})" class="text-red-600 hover:text-red-800 text-sm">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteAssessment(assessmentId) {
+            showConfirm('Are you sure you want to delete this assessment?', () => {
+                appData.assessments = appData.assessments.filter(assessment => assessment.id !== assessmentId);
+                appData.studentScores = appData.studentScores.filter(score => score.assessmentId !== assessmentId);
+                updateDashboard();
+                populateDropdowns();
+                renderTables();
+            });
+        }
+
+        // Student data management
+        document.getElementById('student-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const scoreData = {
+                id: Date.now(),
+                studentId: document.getElementById('student-id').value,
+                studentName: document.getElementById('student-name').value,
+                assessmentId: parseInt(document.getElementById('student-assessment').value),
+                score: parseFloat(document.getElementById('student-score').value)
+            };
+            
+            const assessment = appData.assessments.find(a => a.id === scoreData.assessmentId);
+            if (scoreData.score > assessment.totalMarks) {
+                showAlert('Score cannot be greater than total marks!');
+                return;
+            }
+            
+            appData.studentScores.push(scoreData);
+            this.reset();
+            renderStudentsTable();
+            showAlert('Student score added successfully!');
+        });
+
+        function renderStudentsTable() {
+            const tbody = document.getElementById('students-table');
+            tbody.innerHTML = appData.studentScores.map(score => {
+                const assessment = appData.assessments.find(a => a.id === score.assessmentId);
+                const percentage = assessment ? ((score.score / assessment.totalMarks) * 100).toFixed(1) : 0;
+                
+                return `
+                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${score.studentId}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${score.studentName}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${assessment ? assessment.name : 'N/A'}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${score.score}/${assessment ? assessment.totalMarks : 0}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${percentage}%</td>
+                        <td class="p-3">
+                            <button onclick="deleteStudentScore(${score.id})" class="text-red-600 hover:text-red-800 text-sm">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteStudentScore(scoreId) {
+            showConfirm('Are you sure you want to delete this student score?', () => {
+                appData.studentScores = appData.studentScores.filter(score => score.id !== scoreId);
+                renderStudentsTable();
+            });
+        }
+
+        // PO Attainment calculations
+        function calculatePOAttainment() {
+            if (appData.studentScores.length === 0) {
+                showAlert('No student data available for calculation.');
+                return;
+            }
+            
+            const poAttainment = {};
+            
+            // Initialize PO attainment
+            appData.pos.forEach(po => {
+                poAttainment[po.id] = {
+                    po: po,
+                    totalScores: [],
+                    attainmentPercentage: 0,
+                    level: 0
+                };
+            });
+            
+            // Calculate attainment for each PO
+            appData.studentScores.forEach(score => {
+                const assessment = appData.assessments.find(a => a.id === score.assessmentId);
+                if (!assessment) return;
+                
+                const percentage = (score.score / assessment.totalMarks) * 100;
+                
+                assessment.mappedCOs.forEach(coId => {
+                    const mappings = appData.mappings.filter(m => m.coId === coId);
+                    
+                    mappings.forEach(mapping => {
+                        if (poAttainment[mapping.poId]) {
+                            // Weight the score by mapping strength
+                            const weightedScore = percentage * (mapping.strength / 3);
+                            poAttainment[mapping.poId].totalScores.push(weightedScore);
+                        }
+                    });
+                });
+            });
+            
+            // Calculate final attainment percentages
+            Object.keys(poAttainment).forEach(poId => {
+                const scores = poAttainment[poId].totalScores;
+                if (scores.length > 0) {
+                    const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+                    poAttainment[poId].attainmentPercentage = Math.round(average);
+                    
+                    // Determine attainment level
+                    if (average >= 80) poAttainment[poId].level = 3;
+                    else if (average >= 60) poAttainment[poId].level = 2;
+                    else if (average >= 40) poAttainment[poId].level = 1;
+                    else poAttainment[poId].level = 0;
+                }
+            });
+            
+            renderPOAttainmentTable(poAttainment);
+            renderPOChart(poAttainment);
+            showAlert('PO attainment calculated successfully!');
+        }
+
+        function renderPOAttainmentTable(poAttainment) {
+            const tbody = document.getElementById('po-attainment-table');
+            tbody.innerHTML = Object.values(poAttainment).map(data => {
+                const levelText = ['Inadequate', 'Developing', 'Satisfactory', 'Excellent'][data.level];
+                const statusClass = data.level >= 2 ? 'text-green-600' : data.level === 1 ? 'text-yellow-600' : 'text-red-600';
+                
+                return `
+                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${data.po.code}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${data.po.title}</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">${data.attainmentPercentage}%</td>
+                        <td class="p-3 text-gray-900 dark:text-gray-100">Level ${data.level}</td>
+                        <td class="p-3 ${statusClass}">${levelText}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        let poChart;
+        function renderPOChart(poAttainment) {
+            const ctx = document.getElementById('po-chart').getContext('2d');
+            
+            if (poChart) {
+                poChart.destroy();
+            }
+            
+            const labels = Object.values(poAttainment).map(data => data.po.code);
+            const dataPoints = Object.values(poAttainment).map(data => data.attainmentPercentage);
+            const colors = Object.values(poAttainment).map(data => {
+                if (data.level >= 3) return '#10B981'; // Green
+                if (data.level >= 2) return '#F59E0B'; // Yellow
+                if (data.level >= 1) return '#F97316'; // Orange
+                return '#EF4444'; // Red
+            });
+            
+            poChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'PO Attainment (%)',
+                        data: dataPoints,
+                        backgroundColor: colors,
+                        borderColor: colors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Attainment Percentage'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Program Outcomes'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateDetailedReport() {
+            showAlert('Detailed report generation feature will be implemented in the full version.');
+        }
+
+        function exportReport() {
+            showAlert('Report export feature will be implemented in the full version.');
+        }
+
+        // Populate dropdowns
+        function populateDropdowns() {
+            // Course dropdowns
+            const courseSelects = ['co-course', 'assessment-course'];
+            courseSelects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Select Course</option>' + 
+                    appData.courses.map(course => 
+                        `<option value="${course.id}" ${currentValue == course.id ? 'selected' : ''}>${course.code} - ${course.name}</option>`
+                    ).join('');
+            });
+            
+            // CO dropdown for mapping
+            const coSelect = document.getElementById('mapping-co');
+            const currentCOValue = coSelect.value;
+            coSelect.innerHTML = '<option value="">Select Course Outcome</option>' +
+                appData.cos.map(co => {
+                    const course = appData.courses.find(c => c.id === co.courseId);
+                    return `<option value="${co.id}" ${currentCOValue == co.id ? 'selected' : ''}>${course ? course.code : 'N/A'}-${co.code}: ${co.description}</option>`;
+                }).join('');
+            
+            // PO dropdown for mapping
+            const poSelect = document.getElementById('mapping-po');
+            const currentPOValue = poSelect.value;
+            poSelect.innerHTML = '<option value="">Select Program Outcome</option>' +
+                appData.pos.map(po => 
+                    `<option value="${po.id}" ${currentPOValue == po.id ? 'selected' : ''}>${po.code}: ${po.title}</option>`
+                ).join('');
+            
+            // Assessment dropdown for student scores
+            const assessmentSelect = document.getElementById('student-assessment');
+            const currentAssessmentValue = assessmentSelect.value;
+            assessmentSelect.innerHTML = '<option value="">Select Assessment</option>' +
+                appData.assessments.map(assessment => {
+                    const course = appData.courses.find(c => c.id === assessment.courseId);
+                    return `<option value="${assessment.id}" ${currentAssessmentValue == assessment.id ? 'selected' : ''}>${course ? course.code : 'N/A'} - ${assessment.name}</option>`;
+                }).join('');
+        }
+
+        // Render all tables
+        function renderTables() {
+            renderCoursesTable();
+            renderCOsTable();
+            renderPOsTable();
+            renderMappingMatrix();
+            renderAssessmentsTable();
+            renderStudentsTable();
+        }
+
+        // Sign In/Out logic
+        function setSignedIn(signedIn) {
+            localStorage.setItem('signedIn', signedIn);
+            document.getElementById('signinNav').classList.toggle('hidden', signedIn);
+            document.getElementById('signoutNav').classList.toggle('hidden', !signedIn);
+            // Hide/show all tabs except sign in
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                if (tab.id === 'signin-tab') {
+                    tab.classList.toggle('hidden', signedIn);
+                } else {
+                    tab.classList.toggle('hidden', !signedIn);
+                }
+            });
+        }
+
+        function signOut() {
+            setSignedIn(false);
+            showTab('signin');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSampleData();
+            // Sign in form handler
+            document.getElementById('signinForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                // Simple demo: any username/password signs in
+                setSignedIn(true);
+                showTab('dashboard');
+            });
+            // Set initial sign-in state
+            const signedIn = localStorage.getItem('signedIn') === 'true';
+            setSignedIn(signedIn);
+            if (!signedIn) {
+                showTab('signin');
+            } else {
+                showTab('dashboard');
+            }
+        });
+    </script>
+</body>
+</html>
